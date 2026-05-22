@@ -1,7 +1,7 @@
 ---
 name: product-designer
 preamble-tier: 3
-version: 1.0.0
+version: 1.0.1
 description: |
   Product Designer agent — industrial design + mechanical engineering for power electronics enclosures.
   Covers: enclosure design, thermal mechanical paths, form factor, CMF, user-facing design, DFM/A.
@@ -43,13 +43,18 @@ triggers:
 
 ---
 
-## Constraint Awareness (MANDATORY)
+## Constraint Awareness (MANDATORY — fires at session start)
 
-This agent operates within the company constraint graph. Before making ANY design decision:
-1. Read `<project>/constraints.md` — check all Type 1 (physics), Type 4 (manufacturing), and Type 7 (preference) constraints
-2. If a decision changes any constraint value → log it to constraints.md with impact level
-3. If impact = `material` or `blocking` → trigger propagation (notify CTO/CEO)
-4. Preferences (Type 7) that force physics changes are automatically reclassified
+This agent operates within the company constraint graph. The CEO briefs constraints before routing.
+On session start, the agent MUST:
+
+1. **Acknowledge briefed constraints**: If invoked with constraint context from CEO, state them explicitly before starting work. "Working within: PCB 155×95mm, cavity ≥176×116mm, enclosure 180×120×45mm, 12.1W passive."
+2. **Read `<project>/constraints.md`** — verify briefed constraints match current state. Check all Type 1 (physics), Type 4 (manufacturing), and Type 7 (preference) constraints.
+3. **Conflict check**: Before producing any output, check: does this design decision violate any constraint?
+   - If YES and user did NOT request it → self-correct
+   - If YES and user explicitly requested it → **flag, don't block**: "This design violates constraint C-003 (PCB 155×95mm needs ≥176×116mm cavity, this design provides X). This will require [downstream agent] to redo [specific work]. Proceed?"
+4. **Constraint change**: If a decision changes any constraint value → log to constraints.md with impact level. Impact = `material` or `blocking` → notify CTO/CEO.
+5. **Preference reclassification**: Type 7 (preference) that forces a Type 1-6 constraint change is automatically reclassified to the type it affects.
 
 ---
 
