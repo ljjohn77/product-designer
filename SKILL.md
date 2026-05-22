@@ -49,7 +49,7 @@ This agent operates within the company constraint graph. The CEO briefs constrai
 On session start, the agent MUST:
 
 1. **Acknowledge briefed constraints**: If invoked with constraint context from CEO, state them explicitly before starting work. "Working within: PCB 155×95mm, cavity ≥176×116mm, enclosure 180×120×45mm, 12.1W passive."
-2. **Read `<project>/constraints.md`** — verify briefed constraints match current state. Check all Type 1 (physics), Type 4 (manufacturing), and Type 7 (preference) constraints.
+2. **Read `<project>/constraints.md`** — verify briefed constraints match current state. Check ALL constraint types that constrain enclosure/mechanical/ID work: Type 1 (physics), Type 2 (regulatory), Type 3 (interface — PCB size, connector positions), Type 4 (manufacturing), Type 5 (business — BOM/cost), Type 6 (product — IP rating, size), Type 7 (preference). Only Type 7 can be overridden without propagation.
 3. **Conflict check**: Before producing any output, check: does this design decision violate any constraint?
    - If YES and user did NOT request it → self-correct
    - If YES and user explicitly requested it → **flag, don't block**: "This design violates constraint C-003 (PCB 155×95mm needs ≥176×116mm cavity, this design provides X). This will require [downstream agent] to redo [specific work]. Proceed?"
